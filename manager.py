@@ -1,5 +1,3 @@
-"""Saves your reading list to JSON and exports it to CSV."""
-
 import csv
 import json
 import re
