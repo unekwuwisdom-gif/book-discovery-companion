@@ -1,3 +1,11 @@
+
+STATUSES = ["Want to Read", "Reading", "Finished"]
+FIELDS = ["key", "title", "authors", "first_publish_year", "subjects",
+          "page_count", "isbn", "cover_url", "status", "reading_guide"]
+
+
+class StorageError(Exception):
+    """A friendly error message that the app can show to the user."""
 class ReadingListManager:
     def __init__(self, path="data/reading_list.json"):
         self.path = Path(path)
