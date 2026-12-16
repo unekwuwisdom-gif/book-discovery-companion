@@ -18,7 +18,7 @@ class ReadingListManager:
         self.load_warning = None    # set if the saved file was damaged
         self.books = self.load()    # {key: book}
 
-    # ----- Saving and loading -----
+    #  Saving and loading 
 
     def load(self):
         """Read the saved list, or start an empty one."""
@@ -51,7 +51,7 @@ class ReadingListManager:
         except (OSError, TypeError) as error:
             raise StorageError(f"Could not save your list: {error}")
 
-    # ----- Managing books -----
+    #  Managing books 
 
     def get_book(self, key):
         if key not in self.books:
@@ -117,7 +117,7 @@ class ReadingListManager:
         del self.books[key]
         self.save()
 
-    # ----- Export -----
+    # Export 
 
     def export_csv(self, path="data/reading_list.csv"):
         try:
