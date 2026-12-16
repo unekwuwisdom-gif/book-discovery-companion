@@ -1,0 +1,94 @@
+storage_manager.py documentation
+Dec 14, 2026 · @Dammy777
+storage_manager.py keeps the Book Discovery app's reading list: it saves books, statuses and reading guides to JSON and exports them to CSV. It is on the feature/storage-export part of the project and needs only Python's standard library.
+It does not search for books, call Gemini or suggest similar books. Other parts of the app handle those.
+
+Quick start:
+Place the file in your project, then import it:
+from storage_manager import ReadingListManager, StorageError
+
+manager = ReadingListManager()   # loads data/reading_list.json
+
+try:
+    key = manager.add_book({"title": "Things Fall Apart",
+                            "authors": ["Chinua Achebe"],
+                            "first_publish_year": 1958})
+    manager.set_status(key, "Reading")
+    manager.attach_guide(key, {"summary": "Sample guide."})
+    manager.export_csv()          # writes data/reading_list.csv
+except StorageError as error:
+    print(error)
+
+if manager.load_warning:
+    print(manager.load_warning)
+Running this a second time prints that the book is already in your list.
+
+Methods:
+Every change saves to the file automatically.
+Method,What it does and Returns.
+
+1. Method: ReadingListManager(path)
+What it does: Loads the list; default is data/reading_list.json
+Returns: A manager
+2. Method: add_book(book, status="Want to Read")
+What it does: Adds a dictionary or Book object
+Returns: The book's key
+3. Method: get_book(key)
+What it does: Finds one book
+Returns: A dictionary
+4. Method: list_books(status=None)
+What it does: Lists all books, or those with one status
+Returns: A list
+5. Method: update_book(key, **changes)
+What it does: Changes book details
+Returns: Nothing
+6. Method: set_status(key, status)
+What it does: Sets the reading status
+Returns: Nothing
+7. Method: attach_guide(key, guide)
+What it does: Adds or replaces a reading guide
+Returns: Nothing
+8. Method: remove_book(key)
+What it does: Deletes a book
+Returns: Nothing
+9. Method: export_csv(path)
+What it does: Exports to CSV; default is data/reading_list.csv
+Returns: Nothing
+
+Rules for input:
+• A book needs a title. Other missing fields are stored as None.
+• The fields are key, title, authors, first_publish_year, subjects, page_count, isbn and cover_url. A Book object must use these names as attributes.
+• The status must be exactly Want to Read, Reading or Finished.
+• The key is the book's key if it has one, then its ISBN, then its title and authors. Adding the same key twice is an error.
+• update_book accepts every field except key.
+• ISBNs, years and page counts are not checked here. Check them before adding a book.
+
+Saved files:
+Both files go in data/, which the project's .gitignore already excludes.
+• reading_list.json is the main file the app reloads. Each book is stored under its key.
+• reading_list.csv is a copy for spreadsheets. Lists are joined with ; and guide dictionaries become JSON text.
+• reading_list.backup holds a damaged list. A newer backup replaces an older one.
+
+Error handling:
+Situation
+What happens
+No saved file yet
+Starts with an empty list
+Damaged file
+Renames it to the backup, starts empty and sets load_warning
+File cannot be opened, saved or exported
+Raises StorageError
+Missing title, duplicate book, unknown key, bad status or empty guide
+Raises StorageError
+
+Python concepts used:
+• Classes: ReadingListManager holds the books and the actions on them. StorageError inherits from Exception.
+• File handling: pathlib for paths, json for saving and csv for export.
+• Safe saving: data is written to a temporary file, which then replaces the old one.
+• Exceptions: try and except turn technical errors into readable messages.
+• Regular expression: \s+ collapses extra spaces in titles.
+• Comprehensions: short loops that filter books by status and build new dictionaries.
+
+Limitations:
+• get_book and list_books return the stored dictionaries. Use update_book to change them, so the change is checked and saved.
+• One file holds one reading list. A deployed app with several users would share it.
